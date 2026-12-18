@@ -1,1 +1,69 @@
+name: Render Kos Simulasi 3D
 
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Skala render (1 = 1080x1920, 1.3333 = 2K)"
+        required: true
+        default: "1"
+        type: string
+      crf:
+        description: "Kualitas H.264 (16 = tinggi, 20 = ringan)"
+        required: true
+        default: "18"
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install system deps (Chromium & FFmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y --no-install-recommends libasound2
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check TypeScript
+        run: npx tsc --noEmit
+
+      - name: Render video with Remotion
+        env:
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$TEMP" out/kos
+          npx remotion render src/index.ts KosSimulasi out/kos/raw.mp4 --codec h264 --crf ${{ github.event.inputs.crf }} --scale ${{ github.event.inputs.scale }} --gl=angle --concurrency=2
+
+      - name: Mux audio narasi ke MP4 final
+        run: |
+          AUDIO_FILE=""
+          if [ -f public/kos/mix.wav ]; then
+            AUDIO_FILE="public/kos/mix.wav"
+          elif [ -f public/kos/voice.wav ]; then
+            AUDIO_FILE="public/kos/voice.wav"
+          fi
+          if [ -n "$AUDIO_FILE" ]; then
+            ffmpeg -y -i out/kos/raw.mp4 -i "$AUDIO_FILE" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest out/kos/final_kos_simulasi.mp4
+          else
+            cp out/kos/raw.mp4 out/kos/final_kos_simulasi.mp4
+          fi
+
+      - name: Upload MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kos-simulasi-final-mp4
+          path: out/kos/final_kos_simulasi.mp4
+          retention-days: 7
