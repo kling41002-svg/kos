@@ -45,7 +45,7 @@ jobs:
           TMP: ${{ runner.temp }}/remotion-tmp
         run: |
           mkdir -p "$TEMP" out/kos
-          npx remotion render src/index.ts KosSimulasi out/kos/raw.mp4 --codec h264 --crf ${{ github.event.inputs.crf }} --scale ${{ github.event.inputs.scale }} --gl=angle --concurrency=2
+          npx remotion render src/index.ts KosSimulasi out/kos/raw.mp4 --codec h264 --crf ${{ github.event.inputs.crf }} --scale ${{ github.event.inputs.scale }} --gl=swangle --concurrency=2
 
       - name: Mux audio narasi ke MP4 final
         run: |
