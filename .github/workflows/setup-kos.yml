@@ -1,0 +1,349 @@
+name: Setup Kos Simulasi v4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Kos Simulasi v4 files
+        run: |
+          mkdir -p src/videos/kos_simulasi
+
+          cat << 'EOF' > src/index.ts
+          import { registerRoot } from 'remotion';
+          import { RemotionRoot } from './Root';
+
+          registerRoot(RemotionRoot);
+          EOF
+
+          cat << 'EOF' > src/Root.tsx
+          import React from 'react';
+          import { Composition } from 'remotion';
+          import { KosSimulasi } from './videos/kos_simulasi/KosSimulasi';
+          import { TOTAL_FRAMES, FPS } from './videos/kos_simulasi/story';
+
+          export const RemotionRoot: React.FC = () => {
+            return (
+              <Composition
+                id="KosSimulasi"
+                component={KosSimulasi}
+                durationInFrames={TOTAL_FRAMES}
+                fps={FPS}
+                width={1080}
+                height={1920}
+              />
+            );
+          };
+          EOF
+
+          cat << 'EOF' > src/videos/kos_simulasi/lights.ts
+          export type LightingKey = 'morning' | 'day' | 'golden' | 'blueHour';
+
+          export interface LightPreset {
+            sun: { position: [number, number, number]; color: string; intensity: number };
+            hemi: { sky: string; ground: string; intensity: number };
+            ambient: number;
+            skyTop: string;
+            horizon: string;
+            fog: { color: string; near: number; far: number };
+          }
+
+          export const INK_COLOR = '#24162b';
+
+          export const LIGHTS: Record<LightingKey, LightPreset> = {
+            morning: {
+              sun: { position: [14, 18, 16], color: '#fff0d6', intensity: 2.0 },
+              hemi: { sky: '#a8cbe8', ground: '#788078', intensity: 1.05 },
+              ambient: 0.45,
+              skyTop: '#3f84c7',
+              horizon: '#d6e7f5',
+              fog: { color: '#d6e7f5', near: 36, far: 150 },
+            },
+            day: {
+              sun: { position: [12, 22, 16], color: '#fff7e8', intensity: 2.2 },
+              hemi: { sky: '#9ec4eb', ground: '#7c8276', intensity: 1.1 },
+              ambient: 0.48,
+              skyTop: '#2d72bd',
+              horizon: '#c8def2',
+              fog: { color: '#c8def2', near: 36, far: 160 },
+            },
+            golden: {
+              sun: { position: [-14, 12, 16], color: '#ffd1a1', intensity: 2.1 },
+              hemi: { sky: '#b59dc7', ground: '#635c75', intensity: 1.0 },
+              ambient: 0.5,
+              skyTop: '#486099',
+              horizon: '#f2ba96',
+              fog: { color: '#f2ba96', near: 38, far: 160 },
+            },
+            blueHour: {
+              sun: { position: [8, 14, 18], color: '#e8b496', intensity: 1.2 },
+              hemi: { sky: '#6f87b8', ground: '#424c6b', intensity: 1.05 },
+              ambient: 0.55,
+              skyTop: '#1f3161',
+              horizon: '#998291',
+              fog: { color: '#998291', near: 34, far: 130 },
+            },
+          };
+          EOF
+
+          cat << 'EOF' > src/videos/kos_simulasi/story.ts
+          import type { LightingKey } from './lights';
+
+          export const FPS = 30;
+          export const TOTAL_FRAMES = 3360;
+
+          export interface ShotDef {
+            id: string;
+            start: number;
+            end: number;
+            lighting: LightingKey;
+            mode: 'kos' | 'diagram_slice' | 'diagram_bep' | 'diagram_scale';
+            cutaway?: boolean;
+            hasFloor2?: boolean;
+            hasParking?: boolean;
+            hasLaundry?: boolean;
+            hudTitle: string;
+            hudMain: string;
+            hudSub: string;
+            badge?: { text: string; color: string };
+            subtitle: string;
+          }
+
+          export const SHOTS: ShotDef[] = [
+            {
+              id: 'modal_awal',
+              start: 0,
+              end: 300,
+              lighting: 'morning',
+              mode: 'kos',
+              hudTitle: 'MODAL & ASET AWAL',
+              hudMain: 'Rp800 jt • 8 Kamar',
+              hudSub: 'Sewa Rp800 rb / bulan',
+              subtitle: 'Kamu punya modal delapan ratus juta, beli rumah tua dekat kampus, sekat jadi delapan kamar.',
+            },
+            {
+              id: 'masalah_1',
+              start: 300,
+              end: 630,
+              lighting: 'morning',
+              mode: 'kos',
+              cutaway: true,
+              hudTitle: 'MASALAH 1: PANAS & ANTRE',
+              hudMain: 'Terisi 4 / 8 Kamar',
+              hudSub: 'Omzet Rp3,2 jt / bulan',
+              badge: { text: 'PANAS & ANTRE!', color: '#d9534f' },
+              subtitle: 'Kamarnya panas, kamar mandi di luar, tiap pagi antre. Akhirnya cuma empat kamar yang laku.',
+            },
+            {
+              id: 'upgrade_1',
+              start: 630,
+              end: 1020,
+              lighting: 'day',
+              mode: 'kos',
+              cutaway: true,
+              hudTitle: 'UPGRADE 1: AC + KM DALAM',
+              hudMain: '8 / 8 Penuh • Rp12 jt',
+              hudSub: 'Sewa naik jadi Rp1,5 jt / bulan',
+              badge: { text: 'PENUH!', color: '#2b8a3e' },
+              subtitle: 'Atap dibuka, pasang AC dan kamar mandi dalam. Sewa naik satu koma lima juta, langsung penuh.',
+            },
+            {
+              id: 'upgrade_2',
+              start: 1020,
+              end: 1410,
+              lighting: 'day',
+              mode: 'kos',
+              hasFloor2: true,
+              hudTitle: 'UPGRADE 2: LANTAI DUA',
+              hudMain: '16 Kamar • Rp24 jt',
+              hudSub: 'Antre 30 orang → +8 kamar baru',
+              subtitle: 'Peminat tiga puluh orang, jadi kamu bangun lantai dua. Total enam belas kamar, omzet dua puluh empat juta.',
+            },
+            {
+              id: 'masalah_3_parkir',
+              start: 1410,
+              end: 1860,
+              lighting: 'blueHour',
+              mode: 'kos',
+              hasFloor2: true,
+              hasParking: true,
+              hudTitle: 'UPGRADE 3: PARKIR & KARTU',
+              hudMain: '16 Motor Aman',
+              hudSub: 'Kanopi parkir + pintu akses kartu',
+              badge: { text: 'AMAN!', color: '#2b8a3e' },
+              subtitle: 'Motor numpuk bikin tetangga protes. Halaman dibongkar jadi parkiran berkanopi dan akses kartu.',
+            },
+            {
+              id: 'upgrade_4_laundry',
+              start: 1860,
+              end: 2280,
+              lighting: 'golden',
+              mode: 'kos',
+              hasFloor2: true,
+              hasParking: true,
+              hasLaundry: true,
+              hudTitle: 'UPGRADE 4: LAUNDRY & F&B',
+              hudMain: 'Omzet Rp48 jt / bln',
+              hudSub: 'Laundry koin + frozen food 24 jam',
+              subtitle: 'Taruh mesin laundry koin, kulkas frozen food, dan microwave. Omzet tembus empat puluh delapan juta.',
+            },
+            {
+              id: 'potongan_biaya',
+              start: 2280,
+              end: 2760,
+              lighting: 'day',
+              mode: 'diagram_slice',
+              hudTitle: 'HITUNGAN 1 BULAN',
+              hudMain: '48 jt - 24 jt = 24 jt',
+              hudSub: 'Listrik -8 • Penjaga -4 • Sabun -3 • Stok -6 • Net -1 • Pajak -2',
+              subtitle: 'Dari empat puluh delapan juta dipotong semua biaya operasional, sisa dua puluh empat juta bersih.',
+            },
+            {
+              id: 'hitung_bep',
+              start: 2760,
+              end: 3030,
+              lighting: 'day',
+              mode: 'diagram_bep',
+              hudTitle: 'BALIK MODAL (BEP)',
+              hudMain: 'Rp1,5 M ÷ Rp24 jt',
+              hudSub: 'Balik modal ± Tahun ke-5',
+              badge: { text: 'BELUM UNTUNG', color: '#e67700' },
+              subtitle: 'Total modal satu koma lima miliar dibagi dua puluh empat juta, baru balik modal di tahun kelima.',
+            },
+            {
+              id: 'timbangan_cta',
+              start: 3030,
+              end: TOTAL_FRAMES,
+              lighting: 'golden',
+              mode: 'diagram_scale',
+              hudTitle: 'INSIGHT PENUTUP',
+              hudMain: 'Biaya 24 jt = Laundry 24 jt',
+              hudSub: 'Sewa kamar utuh masuk kantong!',
+              badge: { text: 'MILIK KAMU!', color: '#1864ab' },
+              subtitle: 'Biaya operasional seimbang sama laundry dan jajan. Kalau kamu punya modal segitu, mau buka di kota mana?',
+            },
+          ];
+
+          export const getShotAt = (frame: number): ShotDef => {
+            for (const s of SHOTS) {
+              if (frame >= s.start && frame < s.end) return s;
+            }
+            return SHOTS[SHOTS.length - 1];
+          };
+
+          export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+
+          export const smootherstep = (t: number): number => {
+            const x = clamp01(t);
+            return x * x * x * (x * (x * 6 - 15) + 10);
+          };
+
+          export const easeOutBack = (t: number): number => {
+            const x = clamp01(t);
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+          };
+          EOF
+
+          cat << 'EOF' > src/videos/kos_simulasi/HudOverlay.tsx
+          import React from 'react';
+          import type { ShotDef } from './story';
+
+          export const HudOverlay: React.FC<{ shot: ShotDef }> = ({ shot }) => {
+            return (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  pointerEvents: 'none',
+                  fontFamily: 'system-ui, -apple-system, sans-serif',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  padding: '64px 48px 110px 48px',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                  <div
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.94)',
+                      borderRadius: 24,
+                      padding: '22px 34px',
+                      boxShadow: '0 12px 32px rgba(0,0,0,0.18)',
+                      border: '3px solid #24162b',
+                      width: '100%',
+                      maxWidth: 920,
+                      textAlign: 'center',
+                    }}
+                  >
+                    <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: 1.5, color: '#5c677d' }}>
+                      {shot.hudTitle}
+                    </div>
+                    <div style={{ fontSize: 50, fontWeight: 900, color: '#1b263b', marginTop: 6 }}>
+                      {shot.hudMain}
+                    </div>
+                    <div style={{ fontSize: 26, fontWeight: 600, color: '#415a77', marginTop: 6 }}>
+                      {shot.hudSub}
+                    </div>
+                    <div style={{ fontSize: 18, color: '#778da9', marginTop: 8 }}>
+                      Ilustrasi, angka tiap daerah beda
+                    </div>
+                  </div>
+
+                  {shot.badge && (
+                    <div
+                      style={{
+                        background: shot.badge.color,
+                        color: '#fff',
+                        fontSize: 28,
+                        fontWeight: 900,
+                        padding: '10px 28px',
+                        borderRadius: 999,
+                        border: '3px solid #24162b',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.2)',
+                      }}
+                    >
+                      {shot.badge.text}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <div
+                    style={{
+                      background: 'rgba(27, 38, 59, 0.88)',
+                      color: '#fff',
+                      fontSize: 34,
+                      fontWeight: 700,
+                      lineHeight: 1.35,
+                      padding: '18px 28px',
+                      borderRadius: 18,
+                      maxWidth: 940,
+                      textAlign: 'center',
+                      border: '2px solid rgba(255,255,255,0.2)',
+                    }}
+                  >
+                    {shot.subtitle}
+                  </div>
+                </div>
+              </div>
+            );
+          };
+          EOF
+
+      - name: Commit & push v4 files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/
+          git commit -m "Update Kos Simulasi to v4" || echo "No changes"
+          git push
