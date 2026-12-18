@@ -1,3 +1,18 @@
+name: Unzip Kos Simulasi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
       - name: Unzip kos-simulasi-3d.zip
         run: |
           unzip -o kos-simulasi-3d.zip -x ".github/workflows/*"
