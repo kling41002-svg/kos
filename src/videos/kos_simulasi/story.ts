@@ -1,7 +1,6 @@
 import type { LightingKey } from './lights';
 
 export const FPS = 30;
-// ~112 detik (3360 frame) — selaras dengan narasi Generated Audio December 18, 2026
 export const TOTAL_FRAMES = 3360;
 
 export interface ShotDef {
@@ -143,7 +142,16 @@ export const getShotAt = (frame: number): ShotDef => {
   return SHOTS[SHOTS.length - 1];
 };
 
+export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+
 export const smootherstep = (t: number): number => {
-  const x = Math.max(0, Math.min(1, t));
+  const x = clamp01(t);
   return x * x * x * (x * (x * 6 - 15) + 10);
+};
+
+export const easeOutBack = (t: number): number => {
+  const x = clamp01(t);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };

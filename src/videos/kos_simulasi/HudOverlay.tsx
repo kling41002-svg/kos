@@ -15,7 +15,6 @@ export const HudOverlay: React.FC<{ shot: ShotDef }> = ({ shot }) => {
         padding: '64px 48px 110px 48px',
       }}
     >
-      {/* Top HUD Summary Card */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <div
           style={{
@@ -23,7 +22,7 @@ export const HudOverlay: React.FC<{ shot: ShotDef }> = ({ shot }) => {
             borderRadius: 24,
             padding: '22px 34px',
             boxShadow: '0 12px 32px rgba(0,0,0,0.18)',
-            border: '3px solid #2b2d42',
+            border: '3px solid #24162b',
             width: '100%',
             maxWidth: 920,
             textAlign: 'center',
@@ -43,7 +42,6 @@ export const HudOverlay: React.FC<{ shot: ShotDef }> = ({ shot }) => {
           </div>
         </div>
 
-        {/* Floating Status Badge */}
         {shot.badge && (
           <div
             style={{
@@ -53,7 +51,7 @@ export const HudOverlay: React.FC<{ shot: ShotDef }> = ({ shot }) => {
               fontWeight: 900,
               padding: '10px 28px',
               borderRadius: 999,
-              border: '3px solid #1b263b',
+              border: '3px solid #24162b',
               boxShadow: '0 6px 16px rgba(0,0,0,0.2)',
             }}
           >
@@ -62,7 +60,6 @@ export const HudOverlay: React.FC<{ shot: ShotDef }> = ({ shot }) => {
         )}
       </div>
 
-      {/* Bottom Subtitle */}
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <div
           style={{
