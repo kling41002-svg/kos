@@ -1,0 +1,27 @@
+name: Unzip Kos Simulasi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Unzip kos-simulasi-3d.zip
+        run: |
+          unzip -o kos-simulasi-3d.zip
+          rm kos-simulasi-3d.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract kos-simulasi-3d.zip"
+          git push
